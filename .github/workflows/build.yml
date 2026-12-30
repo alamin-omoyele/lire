@@ -1,0 +1,26 @@
+name: Build app
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - run: python3 tool/prepare_data.py
+      - run: flutter create --platforms=android --org com.alamin .
+      - name: Allow text to speech
+        run: |
+          python3 - <<'PY'
+          p='android/app/src/main/AndroidManifest.xml'
+          s=open(p).read()
+          i='<intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>'
+          s=s.replace('<queries>','<queries>'+i) if '<queries>' in s else s.replace('</manifest>','<queries>'+i+'</queries></manifest>')
+          open(p,'w').write(s.replace('android:label="lire"','android:label="Lire"'))
+          PY
+      - run: mkdir -p ~/.android && cp debug.keystore ~/.android/
+      - run: rm -rf test && flutter pub get && flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with: {name: lire-app, path: build/app/outputs/flutter-apk/app-release.apk}
