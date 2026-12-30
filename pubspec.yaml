@@ -1,0 +1,14 @@
+name: lire
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: ^3.3.0
+dependencies:
+  flutter:
+    sdk: flutter
+  hive_flutter: ^1.1.0
+  flutter_tts: ^4.0.2
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/data.json
