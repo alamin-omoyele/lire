@@ -41,7 +41,7 @@ List<Map> session() {
     final ls = units(s['f']).where(data['forms'].containsKey).map(lemma).toSet();
     final fresh = ls.where((l) => !known(l)).length;
     final weak = ls.where((l) => words[l] != null && words[l] < 2).length;
-    return (fresh >= 1 && fresh <= 2 ? 10 : -fresh.toDouble()) + min(weak, 2) * 5 - (s['r'] - state['level']).abs() / 1000;
+    return ((fresh >= 1 && fresh <= 2 ? 10 : -fresh.toDouble()) + min(weak, 2) * 5 - (s['r'] - state['level']).abs() / 1000.0).toDouble();
   }
   final scored = [for (final s in unseen.take(1500)) (score(s), s)]..sort((a, b) => b.$1.compareTo(a.$1));
   return [...scored.take(10 - reverse.length).map((e) => e.$2), ...reverse];
@@ -138,6 +138,15 @@ class _Practice extends State<Practice> {
     ));
   }
 
+  void choose(String v) {
+    verdict = v;
+    if (widget.test) {
+      next();
+    } else {
+      setState(() {});
+    }
+  }
+
   void next() {
     final v = verdict!;
     final rev = item['rev'] == true;
@@ -207,8 +216,8 @@ class _Practice extends State<Practice> {
         ]),
         if (verdict == null) ...[
           button('Got it', () { verdict = 'got'; next(); }, filled: true),
-          button('Partly', () => widget.test ? (verdict = 'partly', next()) : setState(() => verdict = 'partly')),
-          button('Missed it', () => widget.test ? (verdict = 'missed', next()) : setState(() => verdict = 'missed')),
+          button('Partly', () => choose('partly')),
+          button('Missed it', () => choose('missed')),
         ] else ...[
           const Text('Tap the words that troubled you, then continue.', style: dim),
           french(f),
