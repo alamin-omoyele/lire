@@ -23,4 +23,4 @@ jobs:
       - run: mkdir -p ~/.android && cp debug.keystore ~/.android/
       - run: rm -rf test && flutter pub get && flutter build apk --release
       - uses: actions/upload-artifact@v4
-        with: {name: lire-app, path: build/app/outputs/flutter-apk/app-release.apk}
+        with: {name: lire-app, path: build/app/outputs/flutter-apk/app-release.apk, retention-days: 3}
